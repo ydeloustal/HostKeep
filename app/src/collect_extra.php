@@ -431,7 +431,9 @@ function c_perf(): void
             if ($sql === '') {
                 continue;
             }
-            $norm = preg_replace(['/\'(?:[^\'\\\\]|\\\\.)*\'/', '/"(?:[^"\\\\]|\\\\.)*"/', '/\b\d+(\.\d+)?\b/', '/\(\s*\?(?:\s*,\s*\?)*\s*\)/', '/\s+/'], ['?', '?', '?', '(?)', ' '], $sql);
+            // string literals: possessive "unrolled loop", so a long quoted value (e.g. a big JSON snapshot)
+            // cannot exhaust the PCRE JIT stack; preg_replace returns null on failure, keep the raw SQL then
+            $norm = preg_replace(['/\'[^\'\\\\]*+(?:\\\\.[^\'\\\\]*+)*+\'/s', '/"[^"\\\\]*+(?:\\\\.[^"\\\\]*+)*+"/s', '/\b\d+(\.\d+)?\b/', '/\(\s*\?(?:\s*,\s*\?)*\s*\)/', '/\s+/'], ['?', '?', '?', '(?)', ' '], $sql) ?? $sql;
             $norm = mb_scrub(mb_substr($norm, 0, 400));
             $e = &$queries[$schema . '|' . $norm];
             $e ??= ['db' => $schema, 'query' => $norm, 'example' => mb_scrub(mb_substr($sql, 0, 800)), 'count' => 0, 'total' => 0.0, 'max' => 0.0, 'rows' => 0];
