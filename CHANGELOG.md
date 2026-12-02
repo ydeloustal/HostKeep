@@ -5,6 +5,17 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.10.2] — 2026-12-02
+
+Première version signée : les serveurs qui l'installent ne prennent plus que des versions signées. Corrige la collecte 5 min.
+
+### Sécurité
+- **Mises à jour signées activées.** La clé de publication est déclarée dans `system/allowed_signers` : à partir de cette version, « Mettre à jour » et `sudo hostkeep update` n'installent plus que des tags `vX.Y.Z` signés par cette clé, et la page *Version* affiche « signées ».
+
+### Corrigé
+- **Collecte 5 min en échec permanent** (`hostkeep-collect@5min.service` en rouge dans *Système › Services*, page *Performances* figée). Une requête lente contenant une longue chaîne (par exemple un gros instantané JSON de Hostkeep) épuisait la pile JIT de PCRE lors de sa normalisation ; `preg_replace` renvoyait `null` et la tâche `perf` plantait à chaque passage. Regex réécrite sans retour arrière, avec repli sur le SQL brut.
+- `docs/RELEASING.md` : la commande de contrôle `git verify-tag` plaçait l'option `-c` après la sous-commande, où git la refuse.
+
 ## [2.10.1] — 2026-11-22
 
 Corrige l'installateur (arrêt silencieux sans DNS, Caddy jamais installé) et met la documentation à jour ; tests d'installation réelle et d'attaque.
