@@ -31,7 +31,7 @@ git config gpg.format ssh
 git config user.signingkey ~/.ssh/hostkeep_release.pub
 # sur main, après la fusion de develop et la mise à jour de VERSION et CHANGELOG.md :
 git tag -s v2.10.0 -m "Hostkeep 2.10.0"
-git verify-tag v2.10.0 -c gpg.ssh.allowedSignersFile=system/allowed_signers   # contrôle
+git -c gpg.ssh.allowedSignersFile=system/allowed_signers verify-tag v2.10.0   # contrôle (-c avant la sous-commande)
 git push origin main v2.10.0
 ```
 
